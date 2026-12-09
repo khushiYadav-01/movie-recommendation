@@ -8,7 +8,8 @@ from collections.abc import Sequence
 
 import pandas as pd
 
-from .engine import METHODS, MovieRecommender
+from .engine import DEFAULT_ALPHA, DEFAULT_FACTORS, METHODS, MovieRecommender
+from .evaluation import evaluate, format_report
 from .exceptions import RecommenderError
 
 
@@ -66,6 +67,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("query")
 
     sub.add_parser("stats", help="Dataset statistics")
+
+    p = sub.add_parser("evaluate", help="Offline evaluation of every method (takes ~1 minute)")
+    p.add_argument("--factors", type=int, default=DEFAULT_FACTORS, help="SVD latent factors")
+    p.add_argument("--alpha", type=float, default=DEFAULT_ALPHA, help="Hybrid collaborative weight")
+    p.add_argument("--max-users", type=int, help="Evaluate only the first N users (faster)")
     return parser
 
 
@@ -94,6 +100,11 @@ def run(args: argparse.Namespace, engine: MovieRecommender) -> str:
         return "\n".join(f"{r.movieId:>7}  {r.title}{_year(r.year)}" for r in result.itertuples())
     if args.command == "stats":
         return "\n".join(f"{key:>12}: {value}" for key, value in engine.stats().items())
+    if args.command == "evaluate":
+        report = evaluate(
+            engine.data, k=n, n_factors=args.factors, alpha=args.alpha, max_users=args.max_users
+        )
+        return format_report(report)
     raise ValueError(args.command)
 
 

@@ -61,6 +61,12 @@ def test_parse_rating():
         _parse_rating("Heat=great")
 
 
+def test_evaluate(capsys, engine):
+    code, out, _ = run(capsys, engine, "-n", "3", "evaluate", "--factors", "2", "--max-users", "3")
+    assert code == 0
+    assert "Top-3 ranking" in out and "collaborative" in out
+
+
 def test_loads_engine_from_data_dir(capsys, movielens_dir):
     code = main(["--data-dir", str(movielens_dir), "stats"])
     assert code == 0 and "users: 14" in capsys.readouterr().out
