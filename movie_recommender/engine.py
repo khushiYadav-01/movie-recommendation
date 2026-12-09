@@ -17,6 +17,13 @@ from .popularity import PopularityRecommender
 from .search import TitleSearch
 
 METHODS = ("hybrid", "content", "collaborative")
+# Tuned with `python -m movie_recommender evaluate` (see README): 20 factors gave
+# the best NDCG@10; for personal picks the collaborative signal is stronger, while
+# for "more like this" an even blend with content gives more on-topic results.
+DEFAULT_FACTORS = 20
+DEFAULT_ALPHA = 0.8
+SIMILAR_ALPHA = 0.5
+FEW_RATINGS = 10
 
 
 class MovieRecommender:
@@ -31,8 +38,8 @@ class MovieRecommender:
     def __init__(
         self,
         data: MovieData,
-        n_factors: int = 50,
-        alpha: float = 0.5,
+        n_factors: int = DEFAULT_FACTORS,
+        alpha: float = DEFAULT_ALPHA,
         min_ratings: int = 10,
     ):
         started = time.perf_counter()
@@ -116,7 +123,7 @@ class MovieRecommender:
             return self.content.similar(movie_id, n=n, min_ratings=min_ratings)
         if method == "collaborative":
             return self._with_details(self.collaborative.similar(movie_id, n=n, min_ratings=min_ratings))
-        return self.hybrid.similar(movie_id, n=n, min_ratings=min_ratings)
+        return self.hybrid.similar(movie_id, n=n, alpha=SIMILAR_ALPHA, min_ratings=min_ratings)
 
     def for_user(
         self, user_id: int, n: int = 10, method: str = "hybrid", min_ratings: int | None = None
@@ -151,6 +158,9 @@ class MovieRecommender:
         if not resolved:
             return self.popular(n=n)
         alpha = {"content": 0.0, "collaborative": 1.0}.get(method)
+        if alpha is None and len(resolved) < FEW_RATINGS:
+            # A handful of ratings is too little for the collaborative fold-in alone.
+            alpha = SIMILAR_ALPHA
         return self.hybrid.recommend_from_ratings(resolved, n=n, alpha=alpha, min_ratings=min_ratings)
 
     def popular(
