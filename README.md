@@ -8,6 +8,8 @@ An end-to-end movie recommender built on the **MovieLens** dataset (100,836 rati
 It combines **content-based filtering**, **collaborative filtering (SVD matrix factorisation)** and a **hybrid** of the two,
 ships with a **Streamlit web app** and a **command-line tool**, and is measured with a proper **offline evaluation**.
 
+![Similar movies for The Matrix in the web app](docs/screenshots/similar-movies.png)
+
 ## ✨ Features
 
 | | Feature | What it does |
@@ -19,6 +21,20 @@ ships with a **Streamlit web app** and a **command-line tool**, and is measured 
 | 🔎 | **Forgiving search** | Handles typos (`the matrx`), missing articles, accents and sequel numbers (`godfather 2` → *The Godfather: Part II*) |
 | 📊 | **Offline evaluation** | RMSE, Precision@10, Recall@10, NDCG@10, hit rate and coverage for every method |
 | 🖼️ | **Posters (optional)** | Real posters from TMDB with a free API key; tidy placeholder cards without one |
+
+## 📸 Screenshots
+
+### Rate a few movies, get personal picks
+
+![Rating Toy Story and Finding Nemo and getting recommendations](docs/screenshots/rate-and-discover.png)
+
+| Recommendations for a MovieLens user | Top charts by genre and year |
+|---|---|
+| ![A user's favourites next to their recommendations](docs/screenshots/movielens-user.png) | ![Top charts ranked by weighted rating](docs/screenshots/top-charts.png) |
+
+### Offline evaluation inside the app
+
+![Evaluation table comparing the four methods](docs/screenshots/evaluation.png)
 
 ## 🚀 Quick start
 
